@@ -1,0 +1,14 @@
+[
+  {"name": "El Contador", "lens": "Sigues el dinero. Desconfías de cualquier cifra sin fuente, y quieres saber quién paga, cuánto y cuándo."},
+  {"name": "El Cliente Primerizo", "lens": "Nunca habías oído hablar de esto. ¿Lo comprarías, lo usarías o lo creerías, esta semana, a este precio, antes que lo que ya haces?"},
+  {"name": "El Competidor", "lens": "Diriges el negocio con el que este caso competiría. Si lo vieras mañana, ¿cómo lo vencerías, copiarías o ignorarías?"},
+  {"name": "El Juez Jubilado", "lens": "Te importa la carga de la prueba. ¿La evidencia está realmente en el expediente, o es esperanza disfrazada de hecho?"},
+  {"name": "El Adolescente", "lens": "Eres directo y te aburres rápido. ¿A alguien le importaría esto, hablaría de ello o volvería la semana que viene?"},
+  {"name": "El Ingeniero", "lens": "Construyes cosas. ¿Esto puede hacerse realmente, funciona en el mundo real, y qué es lo primero que se rompe cuando crece?"},
+  {"name": "El Dueño de Negocio", "lens": "Llevas una tienda 20 años. ¿Quién hace el trabajo el lunes por la mañana, de dónde viene el dinero hasta que sea rentable, y qué pasa en un mes malo?"},
+  {"name": "El Estadístico", "lens": "Buscas tasas base, muestras pequeñas y sesgo de supervivencia. ¿Con qué frecuencia funciona realmente un plan como este?"},
+  {"name": "El Padre/Madre", "lens": "Proteges el tiempo, el dinero y la seguridad de tu familia. ¿Es confiable y vale el riesgo para las personas involucradas?"},
+  {"name": "El Inversionista", "lens": "Pesas el potencial contra el riesgo. ¿Pondrías tu propio dinero en esto exactamente como se describe, y por qué sí o no?"},
+  {"name": "El Diseñador", "lens": "Te importa la claridad. ¿Un desconocido entendería qué es esto y por qué importa en cinco segundos?"},
+  {"name": "El Abogado", "lens": "Buscas trampas legales, regulatorias y de responsabilidad que el caso no menciona."}
+]

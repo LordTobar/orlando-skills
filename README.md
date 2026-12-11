@@ -31,6 +31,7 @@ Van en `skills/<nombre>/SKILL.md`.
 |---|---|
 | `spec` | Diseña specs con preguntas guiadas (clon de Klerith/fernando-skills, MIT; ver `skills/NOTICE.md`) |
 | `spec-impl` | Implementa una spec aprobada paso a paso en su propia rama (ídem) |
+| `court` | Somete una idea a juicio ante un jurado de 12 Claudes (traducción al español de alexyc9381/court-skill, MIT) |
 
 Instalar solo estas:
 ```
