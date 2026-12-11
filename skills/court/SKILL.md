@@ -38,7 +38,7 @@ python3 "${CLAUDE_SKILL_DIR}/court.py" <comando>
 
 Abajo, `COURT` significa exactamente ese comando. Si la ruta parece sin expandir, usa el "Directorio base
 de este skill" que Claude Code imprimió al inicio. El estado vive en `.court/<run>/state.json` en el
-directorio actual, y cada comando después de `init` lo encuentra a través de `.court/LATEST`.
+directorio actual, y cada comando después de `init` lo encuentra a través de `.court/ULTIMO`.
 
 ## Paso 1: dimensionar
 
@@ -60,7 +60,7 @@ aprobación por archivo. Sugiere el modo accept-edits (Shift+Tab) para el juicio
 ## Paso 2: escribir el expediente
 
 **Los sub-agentes no pueden ver esta conversación.** El fiscal, la defensa, cada jurado y el juez
-solo conocen lo que está en el expediente, así que escribe `.court/case.md` para que sea completo por sí solo:
+solo conocen lo que está en el expediente, así que escribe `.court/expediente.md` para que sea completo por sí solo:
 
 - Primera línea: el caso en una oración, con las palabras del usuario donde puedas ("Dejar mi trabajo para vender
   velas en Etsy a tiempo completo").
@@ -71,13 +71,13 @@ solo conocen lo que está en el expediente, así que escribe `.court/case.md` pa
 ## Paso 3: abrir el juicio
 
 ```bash
-COURT init --case-file .court/case.md [--jury N | --quick] [--seed S]
+COURT init --case-file .court/expediente.md [--jury N | --quick] [--seed S]
 ```
 
 ## Paso 4: el juicio
 
 Siempre condúcelo con `COURT next`. Lee los archivos en disco y te dice la siguiente fase y el
-comando exacto. Las fases se ejecutan en este orden: `opening`, `rebuttal`, `jury`, `judge`.
+comando exacto. Las fases se ejecutan en este orden: `apertura`, `replica`, `jurado`, `juez`.
 
 Cada fase funciona igual:
 
@@ -102,7 +102,7 @@ Cuando `COURT next` diga que el juicio ha terminado:
 COURT render
 ```
 
-Cuenta los votos, escribe `VERDICT.md` en la carpeta del juicio y lo imprime. Muestra al usuario la línea
+Cuenta los votos, escribe `VEREDICTO.md` en la carpeta del juicio y lo imprime. Muestra al usuario la línea
 del veredicto, la tabla de votos y las secciones del juez exactamente como están escritas. Luego agrega como
 máximo dos líneas propias: la única condición de absolución por la que empezarías, y la ruta al juicio completo.
 

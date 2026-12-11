@@ -8,12 +8,12 @@ and renders the verdict. All state lives in .court/<run>/ in the current directo
     python3 court.py plan [--jury N | --quick]
     python3 court.py init --case-file PATH [--jury N | --quick] [--seed S]
     python3 court.py next
-    python3 court.py prompts <phase>
-    python3 court.py check <phase>
+    python3 court.py prompts <fase>
+    python3 court.py check <fase>
     python3 court.py tally
     python3 court.py render
 
-Phases, in order: opening, rebuttal, jury, judge.
+Phases, in order: apertura, replica, jurado, juez.
 """
 import argparse
 import json
@@ -25,8 +25,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = ".court"
-LATEST = os.path.join(ROOT, "LATEST")
-PHASES = ["opening", "rebuttal", "jury", "judge"]
+ULTIMO = os.path.join(ROOT, "ULTIMO")
+PHASES = ["apertura", "replica", "jurado", "juez"]
 DEFAULT_JURY = 12
 QUICK_JURY = 6
 WAVE = 6
@@ -42,9 +42,9 @@ def load_jurors():
 
 
 def run_dir():
-    if not os.path.exists(LATEST):
-        sys.exit("court: sin juicio aún. Ejecuta: court.py init --case-file .court/case.md")
-    with open(LATEST) as f:
+    if not os.path.exists(ULTIMO):
+        sys.exit("court: sin juicio aún. Ejecuta: court.py init --case-file .court/expediente.md")
+    with open(ULTIMO) as f:
         return f.read().strip()
 
 
@@ -73,19 +73,19 @@ def jury_size(args):
 def jobs(state, phase):
     """Each job: id, brief path, output path."""
     d = state["dir"]
-    if phase in ("opening", "rebuttal"):
-        ids = ["prosecution", "defense"]
-    elif phase == "jury":
-        ids = ["juror-%02d" % (i + 1) for i in range(len(state["jury"]))]
-    elif phase == "judge":
-        ids = ["judge"]
+    if phase in ("apertura", "replica"):
+        ids = ["fiscalia", "defensa"]
+    elif phase == "jurado":
+        ids = ["jurado-%02d" % (i + 1) for i in range(len(state["jury"]))]
+    elif phase == "juez":
+        ids = ["juez"]
     else:
         sys.exit("court: fase desconocida %r (fases: %s)" % (phase, ", ".join(PHASES)))
     out = []
     for jid in ids:
         out.append({
             "id": jid,
-            "brief": os.path.abspath(os.path.join(d, "briefs", "%s-%s.md" % (phase, jid))),
+            "brief": os.path.abspath(os.path.join(d, "instrucciones", "%s-%s.md" % (phase, jid))),
             "output": os.path.abspath(os.path.join(d, phase, "%s.md" % jid)),
         })
     return out
@@ -107,14 +107,14 @@ def _abs(state, *parts):
 
 
 def brief_text(state, phase, job):
-    case = _abs(state, "case.md")
+    case = _abs(state, "expediente.md")
     head = ("Eres parte de un juicio organizado por el skill court. No puedes ver la conversación del usuario: "
             "todo lo que sabes está en los archivos indicados abajo. Usa solo lo que consta en el expediente. Nunca inventes "
             "hechos, cifras, citas ni fuentes. Cuando el expediente no dice nada, señala qué falta y por qué importa. "
             "Escribe tu respuesta exactamente en este archivo y en ningún otro:\n\n    %s\n\n"
             "El cargo: %s\n\nEl expediente del caso: %s\n\n" % (job["output"], CHARGE, case))
-    if phase == "opening":
-        if job["id"] == "prosecution":
+    if phase == "apertura":
+        if job["id"] == "fiscalia":
             return head + (
                 "Eres el FISCAL. Construye el argumento más sólido y honesto de que el cargo se sostiene.\n\n"
                 "- 3 a 5 cargos numerados. Cada uno nombra una forma concreta en que el caso falla, la evidencia "
@@ -128,19 +128,19 @@ def brief_text(state, phase, job):
             "(cítala) y por qué supera la objeción evidente.\n"
             "- Defiende el caso tal como el usuario lo escribió. Si una parte no puede defenderse, concédela en una "
             "línea en vez de girarla.\n- Máximo 350 palabras.\n")
-    if phase == "rebuttal":
-        side, other = ("prosecution", "defense") if job["id"] == "prosecution" else ("defense", "prosecution")
-        side_es = "FISCALÍA" if side == "prosecution" else "DEFENSA"
+    if phase == "replica":
+        side, other = ("fiscalia", "defensa") if job["id"] == "fiscalia" else ("defensa", "fiscalia")
+        side_es = "FISCALÍA" if side == "fiscalia" else "DEFENSA"
         return head + (
             "Eres la %s. Lee la declaración de apertura del otro lado:\n\n    %s\n\n"
             "Responde cada uno de sus puntos numerados en orden: di si sobrevive y por qué, en una o dos "
             "oraciones cada uno. Luego nombra el único punto que el jurado debe decidir. Máximo 250 palabras.\n"
-            % (side_es, _abs(state, "opening", other + ".md")))
-    if phase == "jury":
+            % (side_es, _abs(state, "apertura", other + ".md")))
+    if phase == "jurado":
         idx = int(job["id"].split("-")[1]) - 1
         juror = state["jury"][idx]
         record = "\n".join("    " + _abs(state, p, s + ".md")
-                           for p in ("opening", "rebuttal") for s in ("prosecution", "defense"))
+                           for p in ("apertura", "replica") for s in ("fiscalia", "defensa"))
         return head + (
             "Eres el JURADO %d de %d: %s. %s\n\n"
             "Lee el expediente del caso y los cuatro alegatos:\n\n%s\n\n"
@@ -153,7 +153,7 @@ def brief_text(state, phase, job):
             "HECHO DECISIVO: el único hecho del expediente que decidió tu voto\n"
             "CAMBIARÍA SI: el único cambio en el caso que te haría votar al otro lado\n"
             % (idx + 1, len(state["jury"]), juror["name"], juror["lens"], record))
-    if phase == "judge":
+    if phase == "juez":
         return head + (
             "Eres el JUEZ. El jurado votó y no puedes revertir el resultado. Lee el expediente del caso, los "
             "cuatro alegatos en %s y %s, el voto de cada jurado en %s y el conteo en %s.\n\n"
@@ -166,8 +166,8 @@ def brief_text(state, phase, job):
             "esta semana.\n\n"
             "## La sentencia\nUn párrafo breve con voz de juez: qué debe hacer el usuario a continuación.\n\n"
             "Máximo 250 palabras. No repitas el conteo de votos: se imprime encima de tu sentencia.\n"
-            % (_abs(state, "opening"), _abs(state, "rebuttal"), _abs(state, "jury"),
-               _abs(state, "tally.json")))
+            % (_abs(state, "apertura"), _abs(state, "replica"), _abs(state, "jurado"),
+               _abs(state, "conteo.json")))
     raise ValueError(phase)
 
 
@@ -191,7 +191,7 @@ def parse_vote(text):
 
 def tally(state):
     rows = []
-    for j, juror in zip(jobs(state, "jury"), state["jury"]):
+    for j, juror in zip(jobs(state, "jurado"), state["jury"]):
         text = open(j["output"]).read() if done(j) else ""
         v = parse_vote(text)
         rows.append({"juror": juror["name"], "vote": v["vote"] if v else "SIN VOTO",
@@ -207,7 +207,7 @@ def tally(state):
         verdict = "JURADO DIVIDIDO"
     result = {"verdict": verdict, "guilty": guilty, "not_guilty": not_guilty,
               "no_vote": len(rows) - guilty - not_guilty, "jurors": rows}
-    with open(os.path.join(state["dir"], "tally.json"), "w") as f:
+    with open(os.path.join(state["dir"], "conteo.json"), "w") as f:
         json.dump(result, f, indent=2)
     return result
 
@@ -221,9 +221,9 @@ def verdict_line(t):
 
 def render(state):
     t = tally(state)
-    case = open(os.path.join(state["dir"], "case.md")).read().strip()
+    case = open(os.path.join(state["dir"], "expediente.md")).read().strip()
     first = case.splitlines()[0].lstrip("# ").strip() if case else "(caso vacío)"
-    judge = jobs(state, "judge")[0]
+    judge = jobs(state, "juez")[0]
     judgment = open(judge["output"]).read().strip() if done(judge) else "_El juez aún no ha fallado._"
     lines = ["# El veredicto: %s" % verdict_line(t), "",
              "**El caso:** %s" % first, "", "**El cargo:** %s" % CHARGE, "",
@@ -234,7 +234,7 @@ def render(state):
               "_El juicio completo está en %s: los alegatos de apertura, las réplicas y el voto de cada jurado._"
               % os.path.abspath(state["dir"]), "", CREDIT]
     text = "\n".join(lines) + "\n"
-    with open(os.path.join(state["dir"], "VERDICT.md"), "w") as f:
+    with open(os.path.join(state["dir"], "VEREDICTO.md"), "w") as f:
         f.write(text)
     return text
 
@@ -260,16 +260,16 @@ def cmd_init(args):
     rng = random.Random(seed)
     jury = jurors[:] if n == len(jurors) else rng.sample(jurors, n)
     rd = os.path.join(ROOT, time.strftime("%Y%m%d-%H%M%S"))
-    for sub in ("briefs", "opening", "rebuttal", "jury", "judge"):
+    for sub in ("instrucciones", "apertura", "replica", "jurado", "juez"):
         os.makedirs(os.path.join(rd, sub), exist_ok=True)
-    with open(os.path.join(rd, "case.md"), "w") as f:
+    with open(os.path.join(rd, "expediente.md"), "w") as f:
         f.write(case + "\n")
     state = {"dir": rd, "seed": seed, "jury": jury, "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
     save_state(state)
-    with open(LATEST, "w") as f:
+    with open(ULTIMO, "w") as f:
         f.write(rd)
     print("court: juicio abierto en %s (jurado de %d, semilla %d)" % (rd, n, seed))
-    print("siguiente: python3 court.py prompts opening")
+    print("siguiente: python3 court.py prompts apertura")
 
 
 def cmd_prompts(args):
@@ -302,7 +302,7 @@ def cmd_next(args):
     state = load_state()
     for phase in PHASES:
         if missing(state, phase):
-            if phase == "judge":
+            if phase == "juez":
                 t = tally(state)
                 print("court: el jurado votó %s." % verdict_line(t))
             print("siguiente fase: %s. Ejecuta: python3 court.py prompts %s" % (phase, phase))
